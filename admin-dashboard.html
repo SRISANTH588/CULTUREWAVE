@@ -2682,8 +2682,8 @@ function openRestaurantSignupEmail(a,id){
       let applicationUpdated=false,emailAccepted=false;
       try{
         await updateDoc(applicationRef,{status:'SIGNUP_REQUEST_SENT',agreementStatus:'SENDING',agreementTerms:agreementText,agreementVersion:'Restaurant-Text-v1',agreementTokenHash:tokenHash,agreementRequestedAt:serverTimestamp(),agreementRequestedBy:auth.currentUser.uid,updatedAt:serverTimestamp()});applicationUpdated=true;
-        const messageWithLink=`${message}\n\nApplication ID: ${applicationId}\n\nReview and sign the restaurant agreement: ${signingUrl}\n\nThis secure link expires in 7 days.`;
-        const messageHtml=`${esc(message).replace(/\n/g,'<br>')}<br><br>Application ID: ${esc(applicationId)}<br><br><a href="${signingUrl}">Review and sign the restaurant agreement</a><br><br>This secure link expires in 7 days.`;
+        const messageWithLink=`${message}\n\nApplication ID: ${applicationId}\n\nReview and sign the restaurant agreement using the link below.\nThis secure link expires in 7 days.`;
+        const messageHtml=`${esc(message).replace(/\n/g,'<br>')}<br><br>Application ID: ${esc(applicationId)}<br><br><a href="${signingUrl}" style="display:inline-block;padding:12px 20px;background:#6d28d9;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:700">Review and sign the restaurant agreement</a><br><br>This secure link expires in 7 days.`;
         try{
           await restaurantEmailJs.send(EMAILJS_RESTAURANT_SERVICE_ID,EMAILJS_RESTAURANT_SIGNUP_TEMPLATE_ID,{to_email:email,to_name:name,name,subject,message:messageWithLink,message_html:messageHtml,application_id:applicationId,restaurant_name:business,signing_url:signingUrl,action_url:signingUrl,link:signingUrl,reply_to:'support.culturewave@gmail.com'});
         }catch(emailError){
