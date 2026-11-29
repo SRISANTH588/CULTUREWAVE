@@ -47,12 +47,20 @@ import { doc, getDoc, runTransaction, serverTimestamp } from 'https://www.gstati
 import { PDFDocument, StandardFonts, rgb } from 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm';
 const signingApp=getApps().find(firebaseApp=>firebaseApp.name==='agreement-signer')||initializeApp(app.options,'agreement-signer');
 const signingAuth=getAuth(signingApp),signingDb=getFirestore(signingApp);
+let signingUserPromise=null;
 const EMAILJS_SERVICE_ID='service_wvzjnnx',EMAILJS_PUBLIC_KEY='JXh4QRP2kafFxlPQo';
 emailjs.init({publicKey:EMAILJS_PUBLIC_KEY});
 const signingToken=location.hash.replace(/^#(?:token=)?/,'');
 const $=id=>document.getElementById(id);
 let agreement=null,hasInk=false,tokenHash='',tokenRef=null,signedRecordRef=null,signedPdfDataUrl='';
 const esc=s=>String(s||'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function ensureSigningUser(){
+  if(signingAuth.currentUser?.isAnonymous)return signingAuth.currentUser;
+  if(!signingUserPromise)signingUserPromise=signInAnonymously(signingAuth).then(result=>result.user).finally(()=>{signingUserPromise=null});
+  const user=await signingUserPromise;
+  if(!user?.uid)throw new Error('Could not start a secure signing session. Refresh this page and try again.');
+  return user;
+}
 function notice(text,ok=false){const el=$('notice');el.textContent=text;el.className='notice show'+(ok?' ok':'')}
 async function showSigned(){
   $('signingPanel').hidden=true;$('statusBadge').textContent='SIGNED AND SAVED';$('statusBadge').classList.add('signed');$('pageTitle').textContent='Signature submitted';$('intro').textContent='Your signature is saved. This agreement cannot be signed a second time.';$('signedPanel').hidden=false;$('signedMeta').textContent=`Application ${agreement.applicationId} · Saved ${new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})}`;$('downloadSignedPdf').onclick=()=>downloadPdf(signedPdfDataUrl,`SIGNED_VENDOR_AGREEMENT_${agreement.applicationId}.pdf`);$('shareSignedPdf').onclick=shareVendorPdf;
@@ -62,7 +70,7 @@ function formatAgreementDate(value){return value?new Intl.DateTimeFormat('en-IN'
 async function loadAgreement(){
   try{
     if(!signingToken)throw new Error('This agreement link is outdated. Ask CultureWave to send a fresh signing link.');
-    if(!signingAuth.currentUser||!signingAuth.currentUser.isAnonymous)await signInAnonymously(signingAuth);
+    await ensureSigningUser();
     tokenHash=await sha256Hex(signingToken);tokenRef=doc(signingDb,'onboardingSigningTokens',tokenHash);
     const tokenSnapshot=await getDoc(tokenRef);if(!tokenSnapshot.exists())throw new Error('This agreement link is expired or invalid. Ask CultureWave to resend it.');
     const tokenData=tokenSnapshot.data(),expiresAt=tokenData.expiresAt?.toDate?.()||new Date(tokenData.expiresAt);
@@ -130,12 +138,13 @@ $('submitSignature').onclick=async()=>{
   if(!$('accepted').checked){notice('Please confirm that you accept the agreement.');return}
   const button=$('submitSignature');button.disabled=true;button.textContent='Submitting securely…';
   try{
+    const signingUser=await ensureSigningUser();
     const signature=$('signature').toDataURL('image/png'),signerEmail=$('emailAddress').value.trim(),signerName=$('signerName').value.trim(),signerAddress=$('signerAddress').value.trim(),signingDate=$('signingDate').value,todayIndia=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
     if(!/^\d{4}-\d{2}-\d{2}$/.test(signingDate)||signingDate>todayIndia)throw new Error('Choose a valid signing date that is not in the future.');
     const values={SERVICE_FEE_PERCENT:Number.isFinite(Number(agreement.fee))?String(agreement.fee):'',MERCHANT_NAME:signerName,BUSINESS_NAME:agreement.businessName||'',REGISTERED_ADDRESS:signerAddress,MERCHANT_EMAIL:signerEmail,SIGNING_DATE:formatAgreementDate(signingDate)};
     const signedAgreementText=(agreement.text||CULTUREWAVE_AGREEMENT).replace(/\{\{([A-Z_]+)\}\}/g,(marker,key)=>values[key]??marker);
     signedPdfDataUrl=await buildSignedAgreementPdf(signedAgreementText,signature,{applicationId:agreement.applicationId,signerName,signerAddress,signerEmail,businessName:agreement.businessName||'',signingDate,fee:Number.isFinite(Number(agreement.fee))?agreement.fee:''});
-    const pdfBytes=Math.floor((signedPdfDataUrl.length-`data:application/pdf;base64,`.length)*.75),signerUid=signingAuth.currentUser.uid;
+    const pdfBytes=Math.floor((signedPdfDataUrl.length-`data:application/pdf;base64,`.length)*.75),signerUid=signingUser.uid;
     await runTransaction(signingDb,async transaction=>{
       const latestToken=await transaction.get(tokenRef);if(!latestToken.exists()||latestToken.data().used||latestToken.data().expiresAt.toDate().getTime()<Date.now())throw new Error('This agreement has already been signed or expired. Refresh to view the saved PDF.');
       transaction.set(signedRecordRef,{applicationId:agreement.applicationId,tokenHash,signerUid,signerName,signerAddress,signerEmail,signingDate,...(Number.isFinite(Number(agreement.fee))?{serviceFeePercent:Number(agreement.fee)}:{}),dataUrl:signedPdfDataUrl,signatureDataUrl:signature,contentType:'application/pdf',size:pdfBytes,createdAt:serverTimestamp()});
