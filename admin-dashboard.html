@@ -2680,12 +2680,21 @@ function openRestaurantSignupEmail(a,id){
       let applicationUpdated=false,emailAccepted=false;
       try{
         await updateDoc(applicationRef,{status:'SIGNUP_REQUEST_SENT',agreementStatus:'SENDING',agreementTerms:agreementText,agreementVersion:'Restaurant-Text-v1',agreementTokenHash:tokenHash,agreementRequestedAt:serverTimestamp(),agreementRequestedBy:auth.currentUser.uid,updatedAt:serverTimestamp()});applicationUpdated=true;
+        const messageWithLink=`${message}\n\nApplication ID: ${applicationId}\n\nReview and sign the restaurant agreement: ${signingUrl}\n\nThis secure link expires in 7 days.`;
         const messageHtml=`${esc(message).replace(/\n/g,'<br>')}<br><br>Application ID: ${esc(applicationId)}<br><br><a href="${signingUrl}">Review and sign the restaurant agreement</a><br><br>This secure link expires in 7 days.`;
-        await emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_RESTAURANT_SIGNUP_TEMPLATE_ID,{to_email:email,to_name:name,name,subject,message,message_html:messageHtml,application_id:applicationId,restaurant_name:business,signing_url:signingUrl,action_url:signingUrl,link:signingUrl,reply_to:'support.culturewave@gmail.com'});emailAccepted=true;
+        try{
+          await emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_RESTAURANT_SIGNUP_TEMPLATE_ID,{to_email:email,to_name:name,name,subject,message:messageWithLink,message_html:messageHtml,application_id:applicationId,restaurant_name:business,signing_url:signingUrl,action_url:signingUrl,link:signingUrl,reply_to:'support.culturewave@gmail.com'});
+        }catch(emailError){
+          if(emailError?.status===400||/template.*not found|template[_ ]id/i.test(emailError?.text||emailError?.message||'')){
+            throw new Error(`EmailJS rejected restaurant template “${EMAILJS_RESTAURANT_SIGNUP_TEMPLATE_ID}”. Check that this exact template ID exists in the EmailJS account connected to service “${EMAILJS_SERVICE_ID}”, and that the template is enabled.`);
+          }
+          throw emailError;
+        }
+        emailAccepted=true;
         await updateDoc(applicationRef,{status:'SIGNUP_REQUEST_SENT',agreementStatus:'SENT',agreementEmailSentAt:serverTimestamp(),updatedAt:serverTimestamp()});
       }catch(error){if(!emailAccepted){await deleteDoc(tokenRef).catch(()=>{});if(applicationUpdated)await updateDoc(applicationRef,{status:latest.status||'NEW',agreementStatus:latest.agreementStatus||'NOT_SENT',agreementTerms:latest.agreementTerms||deleteField(),agreementTokenHash:deleteField(),agreementRequestedAt:deleteField(),agreementRequestedBy:deleteField(),agreementVersion:deleteField(),updatedAt:serverTimestamp()}).catch(()=>{});}throw error;}
       closeModal('restaurantSignupEmailModal');closeModal('vendorAppModal');showToast(`Restaurant signup request sent via EmailJS to ${email}.`,'success');
-    }catch(error){showToast(error.text||error.message||'Could not send restaurant signup request.','error')}
+    }catch(error){showToast(error.message||error.text||'Could not send restaurant signup request.','error')}
     finally{button.disabled=false}
   };
   openModal('restaurantSignupEmailModal');
