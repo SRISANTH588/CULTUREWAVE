@@ -35,9 +35,7 @@
     <section class="card" id="signedPanel" hidden><span class="badge signed">SIGNED AND SAVED</span><h1>Signature submitted</h1><p class="muted">Your signed agreement PDF is saved. You can download it or share it with the CultureWave team.</p><div class="signed-meta" id="signedMeta"></div><div class="actions"><button class="button" id="downloadSignedPdf" type="button">Download signed PDF</button><button class="button secondary" id="shareSignedPdf" type="button">Share signed PDF</button></div></section>
     <div class="notice" id="loadNotice" role="alert" aria-live="polite"></div>
   </main>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script type="module">
-import { EMAILJS_SIGNATURE_TEMPLATE_ID } from './emailjs-agreement-config.js?v=20261005';
 import { CULTUREWAVE_AGREEMENT } from './agreement-template.js?v=20261005-current-agreement';
 import { app } from './firebase.js';
 import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -48,8 +46,6 @@ import { PDFDocument, StandardFonts, rgb } from 'https://cdn.jsdelivr.net/npm/pd
 const signingApp=getApps().find(firebaseApp=>firebaseApp.name==='agreement-signer')||initializeApp(app.options,'agreement-signer');
 const signingAuth=getAuth(signingApp),signingDb=getFirestore(signingApp);
 let signingUserPromise=null;
-const EMAILJS_SERVICE_ID='service_wvzjnnx',EMAILJS_PUBLIC_KEY='JXh4QRP2kafFxlPQo';
-emailjs.init({publicKey:EMAILJS_PUBLIC_KEY});
 const signingToken=location.hash.replace(/^#(?:token=)?/,'');
 const $=id=>document.getElementById(id);
 let agreement=null,hasInk=false,tokenHash='',tokenRef=null,signedRecordRef=null,signedPdfDataUrl='';
@@ -151,9 +147,6 @@ $('submitSignature').onclick=async()=>{
       transaction.update(tokenRef,{used:true,signerUid,signedAgreementId:'final',signedAt:serverTimestamp()});
       transaction.update(doc(signingDb,'vendorOnboarding',agreement.applicationId),{status:'SIGNED',agreementStatus:'SIGNED',signedAgreement:{path:'firestore-signed:final',name:'SIGNED_VENDOR_AGREEMENT.pdf',tokenHash,signerName,signerAddress,signingDate,signerEmail,signedAt:serverTimestamp()},updatedAt:serverTimestamp()});
     });await showSigned();
-    const message=`${agreement.restaurant?'Restaurant':'Vendor'} agreement signed and saved.\nApplication: ${agreement.applicationId}\nSigner: ${signerName}\nEmail: ${signerEmail}\nDate: ${signingDate}\nThe signed agreement PDF is available in Admin Dashboard > ${agreement.restaurant?'Restaurant Onboarding':'Vendor Applications'}.`;
-    try{if(!EMAILJS_SIGNATURE_TEMPLATE_ID.startsWith('REPLACE_')&&EMAILJS_SIGNATURE_TEMPLATE_ID!=='template_caj3zqw')await emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_SIGNATURE_TEMPLATE_ID,{to_email:'support.culturewave@gmail.com',to_name:'CultureWave Vendor Onboarding',name:signerName,subject:`Signed agreement · ${agreement.applicationId}`,message,message_html:esc(message).replace(/\n/g,'<br>'),applicationId:agreement.applicationId,signerName,signerAddress,signingDate,signerEmail,serviceFeePercent:agreement.fee,signed_pdf:signedPdfDataUrl,reply_to:signerEmail});}
-    catch{ $('signedMeta').textContent+=` · Admin email notification could not be sent; the PDF is saved in the dashboard.` }
   }catch(error){const locked=error.code==='permission-denied'||error.code==='failed-precondition'||/already signed|already used/i.test(error.message||'');notice(locked?'This agreement has already been signed or expired. Refresh to view the saved PDF.':error.message||'Could not save the signed agreement. Check your connection and try again.');button.disabled=false;button.textContent='Sign and submit agreement'}
 };
 loadAgreement();
