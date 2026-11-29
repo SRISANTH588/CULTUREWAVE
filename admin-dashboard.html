@@ -2096,7 +2096,7 @@
 
 <script type="module">
 import { EMAILJS_AGREEMENT_TEMPLATE_ID } from './emailjs-agreement-config.js?v=20261005';
-import { EMAILJS_RESTAURANT_SIGNUP_TEMPLATE_ID } from './emailjs-restaurant-config.js?v=20261120';
+import { EMAILJS_RESTAURANT_SERVICE_ID, EMAILJS_RESTAURANT_SIGNUP_TEMPLATE_ID, EMAILJS_RESTAURANT_PUBLIC_KEY } from './emailjs-restaurant-config.js?v=20261129';
 import { CULTUREWAVE_RESTAURANT_AGREEMENT } from './restaurant-agreement-template.js?v=20261120';
 import { CULTUREWAVE_AGREEMENT } from './agreement-template.js?v=20261005-agreement-text';
 import { runTransaction, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
@@ -2153,6 +2153,8 @@ const EMAILJS_SERVICE_ID='service_wvzjnnx', EMAILJS_PUBLIC_KEY='JXh4QRP2kafFxlPQ
 const oneClubAdminApi='https://culturewave-razorpay.culturewaveindia.workers.dev/adminOneClub';
 const giftCardSettingsApi='https://culturewave-razorpay.culturewaveindia.workers.dev/updateGiftCardSettings';
 emailjs.init({publicKey:EMAILJS_PUBLIC_KEY});
+const restaurantEmailJs = emailjs;
+restaurantEmailJs.init({publicKey:EMAILJS_RESTAURANT_PUBLIC_KEY});
 
 window.showToast = function(msg, type='') {
   const t = document.getElementById('toast');
@@ -2683,10 +2685,10 @@ function openRestaurantSignupEmail(a,id){
         const messageWithLink=`${message}\n\nApplication ID: ${applicationId}\n\nReview and sign the restaurant agreement: ${signingUrl}\n\nThis secure link expires in 7 days.`;
         const messageHtml=`${esc(message).replace(/\n/g,'<br>')}<br><br>Application ID: ${esc(applicationId)}<br><br><a href="${signingUrl}">Review and sign the restaurant agreement</a><br><br>This secure link expires in 7 days.`;
         try{
-          await emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_RESTAURANT_SIGNUP_TEMPLATE_ID,{to_email:email,to_name:name,name,subject,message:messageWithLink,message_html:messageHtml,application_id:applicationId,restaurant_name:business,signing_url:signingUrl,action_url:signingUrl,link:signingUrl,reply_to:'support.culturewave@gmail.com'});
+          await restaurantEmailJs.send(EMAILJS_RESTAURANT_SERVICE_ID,EMAILJS_RESTAURANT_SIGNUP_TEMPLATE_ID,{to_email:email,to_name:name,name,subject,message:messageWithLink,message_html:messageHtml,application_id:applicationId,restaurant_name:business,signing_url:signingUrl,action_url:signingUrl,link:signingUrl,reply_to:'support.culturewave@gmail.com'});
         }catch(emailError){
           if(emailError?.status===400||/template.*not found|template[_ ]id/i.test(emailError?.text||emailError?.message||'')){
-            throw new Error(`EmailJS rejected restaurant template “${EMAILJS_RESTAURANT_SIGNUP_TEMPLATE_ID}”. Check that this exact template ID exists in the EmailJS account connected to service “${EMAILJS_SERVICE_ID}”, and that the template is enabled.`);
+            throw new Error(`EmailJS rejected restaurant template “${EMAILJS_RESTAURANT_SIGNUP_TEMPLATE_ID}”. Check that this exact template ID exists in the EmailJS account connected to service “${EMAILJS_RESTAURANT_SERVICE_ID}”, and that the template is enabled.`);
           }
           throw emailError;
         }
