@@ -1693,7 +1693,7 @@ See you soon! &#127860;</textarea>
           </div>
           <div class="toggle-row">
             <div><strong>Show on Public Listing</strong><span>Appear in CultureWave restaurant discovery</span></div>
-            <button class="toggle on" id="togglePublicListing" onclick="this.classList.toggle('on')"></button>
+            <button type="button" class="toggle on" id="togglePublicListing" role="switch" aria-checked="true" aria-label="Show on Public Listing"></button>
           </div>
           <div class="toggle-row">
             <div><strong>Allow Social Sharing</strong><span>Show share buttons on event page</span></div>
@@ -2424,8 +2424,13 @@ async function saveEvent(status) {
   if (!uid) { await loadUser(); }
   if (!uid) { alert("Please sign in to save."); return; }
 
+  const saveButton = status === 'published' ? document.getElementById('publishBtn') : document.getElementById('saveDraftBtn');
+  const originalButtonText = saveButton.textContent;
+  saveButton.textContent = status === 'published' ? 'Publishing…' : 'Saving…';
+  saveButton.disabled = true;
+
   let savedCoverUrl=document.getElementById('coverUrl').value.trim(),savedGallery=[],savedMenuImageUrl='';
-  try{if(coverImageData)savedCoverUrl=await uploadRestaurantMedia(coverImageData,uid,'cover');savedGallery=await Promise.all(galleryImages.map((image,index)=>uploadRestaurantMedia(image,uid,index)));if(menuImageData)savedMenuImageUrl=await uploadRestaurantMedia(menuImageData,uid,'menu');}catch(error){alert('Could not upload restaurant images: '+error.message);return;}
+  try{if(coverImageData)savedCoverUrl=await uploadRestaurantMedia(coverImageData,uid,'cover');savedGallery=await Promise.all(galleryImages.map((image,index)=>uploadRestaurantMedia(image,uid,index)));if(menuImageData)savedMenuImageUrl=await uploadRestaurantMedia(menuImageData,uid,'menu');}catch(error){alert('Could not upload restaurant images: '+error.message);saveButton.textContent=originalButtonText;saveButton.disabled=false;return;}
 
   const rsvpToggles = {};
   document.querySelectorAll('.toggle[data-field]').forEach(t => {
@@ -2496,9 +2501,6 @@ async function saveEvent(status) {
   };
 
   try {
-    const btn = status === 'published' ? document.getElementById('publishBtn') : document.getElementById('saveDraftBtn');
-    btn.textContent = 'Saving...';
-    btn.disabled = true;
     if (linkedRestaurantId) {
       const restaurantRef = db.collection('restaurants').doc(linkedRestaurantId);
       const restaurantSnap = await restaurantRef.get();
@@ -2509,17 +2511,21 @@ async function saveEvent(status) {
     }
     window.location.href = 'dashboard-restaurant.html';
   } catch (err) {
+    console.error('Restaurant save failed:', err);
     alert('Error saving restaurant: ' + err.message);
-    document.getElementById('publishBtn').textContent = 'Publish Listing';
-    document.getElementById('publishBtn').disabled = false;
-    document.getElementById('saveDraftBtn').textContent = 'Save Draft';
-    document.getElementById('saveDraftBtn').disabled = false;
+    saveButton.textContent = originalButtonText;
+    saveButton.disabled = false;
   }
 }
 
 document.getElementById('saveDraftBtn').addEventListener('click', () => saveEvent('draft'));
 document.getElementById('publishBtn').addEventListener('click', () => saveEvent('published'));
 document.getElementById('createEventBtn').addEventListener('click', () => saveEvent('published'));
+document.getElementById('togglePublicListing').addEventListener('click', event => {
+  const toggle = event.currentTarget;
+  const enabled = toggle.classList.toggle('on');
+  toggle.setAttribute('aria-checked', String(enabled));
+});
 
 // ── SCHEDULE ──
 let eventDates = [];
