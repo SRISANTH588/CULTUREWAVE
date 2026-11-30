@@ -753,7 +753,15 @@
         <div class="field" style="margin-top:.75rem"><label for="facilities">Facilities</label><input id="facilities" placeholder="Indoor seating, outdoor seating, parking" /><span class="field-hint">Comma separated</span></div>
       </div>
       <div class="card">
-        <div class="card-head"><h2>Menu & Offers</h2><p>Add a few menu items and any current restaurant offers. You can manage these later from your restaurant dashboard.</p></div>
+        <div class="card-head"><h2>Menu Image & Offers</h2><p>Upload an image of your restaurant menu. You can also add a few menu items and any current offers.</p></div>
+        <div class="field">
+          <label for="menuImageInput">Restaurant menu image</label>
+          <div class="upload-zone" onclick="document.getElementById('menuImageInput').click()" style="padding:1.2rem;">
+            <div id="menuImagePreview"><div class="uz-icon">🧾</div><strong>Click to upload menu image</strong><span>JPG, PNG or WebP</span></div>
+          </div>
+          <input type="file" id="menuImageInput" accept="image/*" style="display:none;" onchange="loadMenuImage(this)" />
+          <span class="field-hint">Upload a clear image of your menu for diners to view.</span>
+        </div>
         <div class="grid-3" style="align-items:end"><div class="field"><label for="foodItemName">Dish name</label><input id="foodItemName" placeholder="e.g. Paneer tikka" /></div><div class="field"><label for="foodItemCategory">Menu section</label><input id="foodItemCategory" placeholder="e.g. Starters" /></div><div class="field"><label for="foodItemPrice">Price (₹)</label><input id="foodItemPrice" type="number" min="0" placeholder="e.g. 280" /></div></div>
         <button type="button" class="add-ticket-btn" style="margin-top:.65rem" onclick="addFoodMenuItem()">＋ Add menu item</button><div id="foodMenuList" style="display:grid;gap:.5rem;margin-top:.65rem"></div>
         <div class="grid-2" style="margin-top:.8rem"><div class="field"><label for="offerName">Offer (optional)</label><input id="offerName" placeholder="e.g. Flat 10% off" /></div><div class="field"><label for="offerDetails">Offer details</label><input id="offerDetails" placeholder="Valid today until 11 PM" /></div></div>
@@ -1908,6 +1916,7 @@ let tickets = [];
 let coupons = [];
 let faqs = [];
 let foodMenuItems = [];
+let menuImageData = '';
 let uid = null;
 const restaurantParams = new URLSearchParams(window.location.search);
 const linkedRestaurantId = restaurantParams.get('restaurantId') || '';
@@ -2127,6 +2136,18 @@ window.handleCoverDrop = function(e) {
 // ── MEDIA: Gallery ──
 let galleryImages = [];
 async function uploadRestaurantMedia(dataUrl,uid,index){const response=await fetch(dataUrl);const blob=await response.blob();const fileRef=storage.ref(`restaurants/${uid}/media/${Date.now()}-${index}-${crypto.randomUUID()}.jpg`);await fileRef.put(blob,{contentType:blob.type||'image/jpeg'});return await fileRef.getDownloadURL()}
+window.loadMenuImage = function(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { alert('Please choose an image file.'); input.value = ''; return; }
+  const reader = new FileReader();
+  reader.onload = event => {
+    menuImageData = event.target.result;
+    const preview = document.getElementById('menuImagePreview');
+    preview.innerHTML = `<img src="${menuImageData}" alt="Restaurant menu preview" style="max-width:100%;max-height:260px;object-fit:contain;border-radius:8px;"><strong style="display:block;margin-top:.5rem;">${escapeHtml(file.name)}</strong><span>Click to replace</span>`;
+  };
+  reader.readAsDataURL(file);
+};
 window.loadGalleryFiles = function(input) {
   const files = Array.from(input.files).slice(0, 10 - galleryImages.length);
   let done = 0;
@@ -2403,8 +2424,8 @@ async function saveEvent(status) {
   if (!uid) { await loadUser(); }
   if (!uid) { alert("Please sign in to save."); return; }
 
-  let savedCoverUrl=document.getElementById('coverUrl').value.trim(),savedGallery=[];
-  try{if(coverImageData)savedCoverUrl=await uploadRestaurantMedia(coverImageData,uid,'cover');savedGallery=await Promise.all(galleryImages.map((image,index)=>uploadRestaurantMedia(image,uid,index)));}catch(error){alert('Could not upload restaurant photos: '+error.message);return;}
+  let savedCoverUrl=document.getElementById('coverUrl').value.trim(),savedGallery=[],savedMenuImageUrl='';
+  try{if(coverImageData)savedCoverUrl=await uploadRestaurantMedia(coverImageData,uid,'cover');savedGallery=await Promise.all(galleryImages.map((image,index)=>uploadRestaurantMedia(image,uid,index)));if(menuImageData)savedMenuImageUrl=await uploadRestaurantMedia(menuImageData,uid,'menu');}catch(error){alert('Could not upload restaurant images: '+error.message);return;}
 
   const rsvpToggles = {};
   document.querySelectorAll('.toggle[data-field]').forEach(t => {
@@ -2452,6 +2473,7 @@ async function saveEvent(status) {
     ownerWhatsapp: document.getElementById('ownerWhatsapp').value.trim(),
     foodOrderWhatsapp: document.getElementById('foodOrderWhatsapp').value.trim() || document.getElementById('ownerWhatsapp').value.trim(),
     menuItems: foodMenuItems,
+    menuImageUrl: savedMenuImageUrl,
     ownerWAEnabled: document.getElementById('ownerWAEnabled').classList.contains('on'),
     ownerWATemplate: document.getElementById('ownerWATemplate').value.trim(),
     guestWATemplate: document.getElementById('guestWATemplate').value.trim(),
