@@ -8,11 +8,11 @@
   </style>
 </head>
 <body>
-  <main class="card"><div class="brand">CultureWave</div><h1>Activate your lister account</h1><p>Use the email address that received this approval link. If you already have a customer account with this email, sign in with its current password to add lister access. You can reset the password below if you want to choose a new password for this account.</p><label class="field">Email address<input id="email" type="email" autocomplete="email" required></label><label class="field"><span id="passwordLabel">Create a password</span><input id="password" type="password" autocomplete="new-password" minlength="8" required></label><label class="field" id="confirmPasswordField">Confirm password<input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required></label><button id="activate" class="button" type="button">Create account and activate</button><button id="resetPassword" class="button secondary" type="button" hidden>Reset existing account password</button><div id="status" class="status" role="status" aria-live="polite"></div></main>
+  <main class="card"><div class="brand">CultureWave</div><h1>Activate your lister account</h1><p>Enter the approved email and password for your account. If an account already exists, use its current password or reset it below, then return here and sign in to activate lister access.</p><label class="field">Email address<input id="email" type="email" autocomplete="email" required></label><label class="field"><span id="passwordLabel">Create a password</span><input id="password" type="password" autocomplete="new-password" minlength="8" required></label><label class="field" id="confirmPasswordField">Confirm password<input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required></label><button id="activate" class="button" type="button">Create account and activate</button><button id="resetPassword" class="button secondary" type="button" hidden>Reset existing account password</button><div id="status" class="status" role="status" aria-live="polite"></div></main>
   <script type="module">
     import { auth, db } from './firebase.js';
     import { dashboardForAccount } from './dashboard-routing.js';
-    import { createUserWithEmailAndPassword, sendPasswordResetEmail, signInAnonymously, signInWithEmailAndPassword, reload } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { createUserWithEmailAndPassword, sendPasswordResetEmail, signInWithEmailAndPassword, reload } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
     import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
     const paramsFromLink=(()=>{const queue=[location.href],seen=new Set(),state={};while(queue.length&&seen.size<12){const raw=queue.shift();if(!raw||seen.has(raw))continue;seen.add(raw);try{const url=new URL(raw,location.origin);for(const key of ['activation','applicationId'])if(!state[key]&&url.searchParams.has(key))state[key]=url.searchParams.get(key);for(const key of ['continueUrl','continueURL','link','deep_link_id']){const nested=url.searchParams.get(key);if(nested)queue.push(nested)}}catch{}}return state})();
     const emailInput=document.getElementById('email'),button=document.getElementById('activate'),resetButton=document.getElementById('resetPassword'),passwordLabel=document.getElementById('passwordLabel'),confirmPasswordField=document.getElementById('confirmPasswordField'),status=document.getElementById('status');let existingAccountMode=false;
@@ -61,14 +61,24 @@
       let email=emailInput.value.trim().toLowerCase();const password=document.getElementById('password').value,confirmPassword=document.getElementById('confirmPassword').value;if(!email){say('Enter the email address that received this link.');return}if(password.length<8){say(existingAccountMode?'Enter your current account password.':'Choose a password with at least 8 characters.');return}if(!existingAccountMode&&password!==confirmPassword){say('The passwords do not match.');return}
       button.disabled=true;button.textContent='Creating account…';
       try{
-        let session=auth.currentUser;if(!session)session=(await signInAnonymously(auth)).user;
         const rawToken=paramsFromLink.activation;if(!rawToken)throw new Error('This activation link is missing its approval token. Ask CultureWave to send a new activation email.');
         const tokenSnapshot=await getDoc(doc(db,'onboardingActivationTokens',await hashToken(rawToken)));if(!tokenSnapshot.exists())throw new Error('This activation link is invalid or expired. Ask CultureWave to send a new one.');
         const approvedEmail=String(tokenSnapshot.data().email||'').trim().toLowerCase();if(!approvedEmail)throw new Error('The approved email is missing from this activation link. Ask CultureWave to resend it.');
         if(email!==approvedEmail){email=approvedEmail;emailInput.value=approvedEmail}
-        let user=auth.currentUser?.email?.toLowerCase()===email?auth.currentUser:null;if(!user){try{user=(await signInWithEmailAndPassword(auth,email,password)).user}catch(error){if(existingAccountMode&&error.code==='auth/invalid-credential')throw new Error('That password did not match this account. Try again or reset the password below.');if(error.code!=='auth/user-not-found'&&error.code!=='auth/invalid-credential')throw error;user=(await createUserWithEmailAndPassword(auth,email,password)).user}}
+        let user=auth.currentUser?.email?.toLowerCase()===email?auth.currentUser:null;
+        if(user?.isAnonymous)user=null;
+        if(!user){
+          try{user=(await signInWithEmailAndPassword(auth,email,password)).user}
+          catch(error){
+            if(error.code==='auth/user-not-found')user=(await createUserWithEmailAndPassword(auth,email,password)).user;
+            else if(error.code==='auth/invalid-credential'||error.code==='auth/wrong-password'){
+              existingAccountMode=true;passwordLabel.textContent='Account password';confirmPasswordField.hidden=true;resetButton.hidden=false;
+              throw new Error('An account already exists for this email, but that password did not match. Sign in with its current password or reset it below.');
+            }else throw error;
+          }
+        }
         await reload(user);await completeActivation(user,email)
-      }catch(error){if(error.code==='auth/email-already-in-use'){existingAccountMode=true;passwordLabel.textContent='Current account password';confirmPasswordField.hidden=true;resetButton.hidden=false;say('This email already has a customer account. Enter its current password to add lister access, or reset it below to choose a new password for the same account.')}else say(error.code==='auth/operation-not-allowed'?'Enable Email/Password in Firebase Authentication → Sign-in method, then try again.':error.message||'We could not activate this account. Ask CultureWave to resend the link.');button.disabled=false;button.textContent=existingAccountMode?'Sign in and activate':'Create account and activate'}
+      }catch(error){say(error.code==='auth/operation-not-allowed'?'Enable Email/Password in Firebase Authentication → Sign-in method, then try again.':error.message||'We could not activate this account. Ask CultureWave to resend the link.');button.disabled=false;button.textContent=existingAccountMode?'Sign in and activate':'Create account and activate'}
     });
     resetButton.addEventListener('click',async()=>{
       const email=emailInput.value.trim().toLowerCase();if(!email){say('Enter the approved email address first.');return}
