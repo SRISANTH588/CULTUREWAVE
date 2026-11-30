@@ -1881,6 +1881,8 @@ let coupons = [];
 let faqs = [];
 let foodMenuItems = [];
 let uid = null;
+const restaurantParams = new URLSearchParams(window.location.search);
+const linkedRestaurantId = restaurantParams.get('restaurantId') || '';
 
 window.addFoodMenuItem = function() {
   const name = document.getElementById('foodItemName').value.trim();
@@ -2433,7 +2435,6 @@ async function saveEvent(status) {
     publicListing: document.getElementById('togglePublicListing').classList.contains('on'),
     allowSharing: document.getElementById('toggleSharing').classList.contains('on'),
     status,
-    createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
 
@@ -2441,8 +2442,15 @@ async function saveEvent(status) {
     const btn = status === 'published' ? document.getElementById('publishBtn') : document.getElementById('saveDraftBtn');
     btn.textContent = 'Saving...';
     btn.disabled = true;
-    await addDoc(collection(db, 'restaurants'), payload);
-    window.location.href = 'vendordashboard.html';
+    if (linkedRestaurantId) {
+      const restaurantRef = db.collection('restaurants').doc(linkedRestaurantId);
+      const restaurantSnap = await restaurantRef.get();
+      if (!restaurantSnap.exists || restaurantSnap.data().ownerId !== uid) throw new Error('This restaurant is not linked to your account. Return to your restaurant dashboard and try again.');
+      await restaurantRef.set({...payload, createdAt:restaurantSnap.data().createdAt||serverTimestamp()}, {merge:true});
+    } else {
+      await addDoc(collection(db, 'restaurants'), {...payload, createdAt:serverTimestamp()});
+    }
+    window.location.href = 'dashboard-restaurant.html';
   } catch (err) {
     alert('Error saving restaurant: ' + err.message);
     document.getElementById('publishBtn').textContent = 'Publish Listing';
