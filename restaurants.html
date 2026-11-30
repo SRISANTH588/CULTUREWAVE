@@ -3,18 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Restaurants &amp; Dining Experiences in Hyderabad | CultureWave</title>
-  <meta name="description" content="Discover restaurants, dining experiences and places to celebrate in Hyderabad. Explore local options and plan your next meal with CultureWave."/>
+    <title>Restaurants &amp; Dining Experiences across India | CultureWave</title>
+  <meta name="description" content="Discover restaurants, dining experiences and places to celebrate across India. Explore local options and plan your next meal with CultureWave."/>
   <link rel="canonical" href="https://culturewave.in/restaurants.html"/>
   <meta property="og:type" content="website"/>
   <meta property="og:site_name" content="CultureWave"/>
-  <meta property="og:title" content="Restaurants & Dining Experiences in Hyderabad | CultureWave"/>
-  <meta property="og:description" content="Discover restaurants, dining experiences and places to celebrate in Hyderabad. Explore local options and plan your next meal with CultureWave."/>
+  <meta property="og:title" content="Restaurants & Dining Experiences across India | CultureWave"/>
+  <meta property="og:description" content="Discover restaurants, dining experiences and places to celebrate across India. Explore local options and plan your next meal with CultureWave."/>
   <meta property="og:url" content="https://culturewave.in/restaurants.html"/>
   <meta property="og:image" content="https://culturewave.in/herosection.jpeg"/>
   <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:title" content="Restaurants & Dining Experiences in Hyderabad | CultureWave"/>
-  <meta name="twitter:description" content="Discover restaurants, dining experiences and places to celebrate in Hyderabad. Explore local options and plan your next meal with CultureWave."/>
+  <meta name="twitter:title" content="Restaurants & Dining Experiences across India | CultureWave"/>
+  <meta name="twitter:description" content="Discover restaurants, dining experiences and places to celebrate across India. Explore local options and plan your next meal with CultureWave."/>
   <meta name="twitter:image" content="https://culturewave.in/herosection.jpeg"/>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -678,8 +678,8 @@
       <div class="rs-content">
         <h2 id="rsPromoHeading">Diwali offers for you</h2>
         <div class="rs-offers">
-          <article class="rs-offer"><strong id="rsPromo1Title">Vault Brewery</strong><span id="rsPromo1Description">★ 4.8 · ₹1500 for two<br>Flat 25% OFF</span></article>
-          <article class="rs-offer"><strong id="rsPromo2Title">Explore local dining</strong><span id="rsPromo2Description">Special offers on your next table</span></article>
+          <a class="rs-offer" id="rsPromo1" href="restaurants.html#rsGrid" aria-label="View Vault Brewery"><strong id="rsPromo1Title">Vault Brewery</strong><span id="rsPromo1Description">★ 4.8 · ₹1500 for two<br>Flat 25% OFF</span></a>
+          <a class="rs-offer" id="rsPromo2" href="restaurants.html#rsGrid" aria-label="Explore local dining"><strong id="rsPromo2Title">Explore local dining</strong><span id="rsPromo2Description">Special offers on your next table</span></a>
         </div>
         <h2>What’s the mood?</h2>
         <div class="rs-moods">
@@ -976,7 +976,7 @@
               </div>
               <div class="rs-body">
                 <h3>${d.name||'Restaurant'}</h3>
-                <p class="rs-venue">${d.area||d.city||'Hyderabad'}</p>
+                <p class="rs-venue">${d.area||d.city||'India'}</p>
                 <p class="rs-desc">${d.description||d.summary||''}</p>
                 <div class="rs-meta">
                   ${(d.tags||[]).slice(0,3).map(t=>`<span class="rs-pill cuisine">${t}</span>`).join('')}
@@ -993,6 +993,12 @@
             grid.insertBefore(article, ctaCard);
             cards.push(article);
           });
+          const promo1 = document.getElementById('rsPromo1');
+          const promo2 = document.getElementById('rsPromo2');
+          const vault = published.find(doc => String(doc.data().name || '').trim().toLowerCase() === 'vault brewery');
+          const firstRestaurant = vault || published[0];
+          if (firstRestaurant && promo1) promo1.href = `restaurant.html?id=${encodeURIComponent(firstRestaurant.id)}`;
+          if (published.length && promo2) promo2.href = `restaurant.html?id=${encodeURIComponent(published[0].id)}`;
           const featured = document.getElementById('rsFeatured');
           const featuredCards = cards.slice().sort((a,b) => +b.dataset.rating - +a.dataset.rating).slice(0,4);
           featuredCards.forEach(card => featured.appendChild(card.cloneNode(true)));
