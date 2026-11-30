@@ -544,6 +544,18 @@
       .layout { padding: 0.7rem; }
       .progress-wrap { display: none; }
     }
+    /* Restaurant listings use a short profile workflow, not event ticketing. */
+    .step-btn[data-step="2"], .step-btn[data-step="3"], .step-btn[data-step="4"],
+    .step-btn[data-step="5"], .step-btn[data-step="7"], .step-btn[data-step="8"],
+    .step-btn[data-step="9"], .step-btn[data-step="10"], .step-btn[data-step="11"],
+    .step-btn[data-step="12"],
+    .step-panel[data-panel="2"], .step-panel[data-panel="3"], .step-panel[data-panel="4"],
+    .step-panel[data-panel="5"], .step-panel[data-panel="7"], .step-panel[data-panel="8"],
+    .step-panel[data-panel="9"], .step-panel[data-panel="10"], .step-panel[data-panel="11"],
+    .step-panel[data-panel="12"] { display:none !important; }
+    .step-panel[data-panel="0"], .step-panel[data-panel="1"], .step-panel[data-panel="6"] { gap: .9rem; }
+    .event-title-bar span { max-width:220px; }
+    .topbar-right a[href="credits.html"] { display:none !important; }
   </style>
   <link rel="stylesheet" href="hamburger-white.css?v=hamburger-white-20261022"/>
 </head>
@@ -600,22 +612,22 @@
   <aside class="sidebar">
     <div class="sidebar-head">
       <strong>Restaurant Setup</strong>
-      <span>Complete all sections</span>
+      <span>Add your restaurant details and photos</span>
     </div>
     <nav class="step-nav" id="stepNav">
       <button class="step-btn active" data-step="0">
         <span class="step-num">1</span>
-        <div class="step-info"><strong>Basic Info</strong><span>Name, URL & description</span></div>
+        <div class="step-info"><strong>Restaurant Profile</strong><span>Name, cuisine, price & details</span></div>
         <span class="step-check"></span>
       </button>
       <button class="step-btn" data-step="1">
         <span class="step-num">2</span>
-        <div class="step-info"><strong>Location</strong><span>Venue & address</span></div>
+        <div class="step-info"><strong>Location & Dining</strong><span>Address, hours & facilities</span></div>
         <span class="step-check"></span>
       </button>
       <button class="step-btn" data-step="2">
         <span class="step-num">3</span>
-        <div class="step-info"><strong>Schedule</strong><span>Date, time & capacity</span></div>
+        <div class="step-info"><strong>Schedule</strong><span>Reservation dates</span></div>
         <span class="step-check"></span>
       </button>
       <button class="step-btn" data-step="3">
@@ -635,7 +647,7 @@
       </button>
       <button class="step-btn" data-step="6">
         <span class="step-num">7</span>
-        <div class="step-info"><strong>Media</strong><span>Cover image & gallery</span></div>
+        <div class="step-info"><strong>Photos</strong><span>Restaurant gallery</span></div>
         <span class="step-check"></span>
       </button>
       <button class="step-btn" data-step="7">
@@ -686,54 +698,69 @@
     <!-- STEP 0: BASIC INFO -->
     <div class="step-panel active" data-panel="0">
       <div class="card">
-        <div class="card-head"><h2>Event Name & URL</h2><p>Choose a memorable name and a unique URL slug</p></div>
+        <div class="card-head"><h2>Restaurant Name & Profile</h2><p>Tell diners what makes your restaurant special.</p></div>
         <div class="grid-2">
           <div class="field">
-            <label for="eventName">Restaurant / Experience Name <span class="req">*</span></label>
-            <input id="eventName" type="text" placeholder="e.g. The Grand Dining Experience" />
+            <label for="eventName">Restaurant Name <span class="req">*</span></label>
+            <input id="eventName" type="text" placeholder="e.g. Leera Cafe & Kitchen" />
           </div>
           <div class="field">
-            <label for="urlKey">URL Key <span class="req">*</span></label>
+            <label for="urlKey">Restaurant URL</label>
             <input id="urlKey" type="text" placeholder="the-grand-dining-experience" />
             <span class="field-hint">Lowercase letters, numbers and hyphens only.</span>
           </div>
         </div>
       </div>
       <div class="card">
-        <div class="card-head"><h2>One-Line Summary <span style="color:var(--red)">*</span></h2><p>Short preview shown on restaurant listings (max 120 chars)</p></div>
+        <div class="card-head"><h2>Short Introduction</h2><p>Shown on restaurant listings (up to 120 characters).</p></div>
         <div class="field">
           <input id="summary" type="text" maxlength="120" placeholder="An exclusive fine dining experience with curated menus and live music" />
           <span class="field-count" id="summaryCount">0 / 120</span>
         </div>
       </div>
       <div class="card">
-        <div class="card-head"><h2>Full Description <span style="color:var(--red)">*</span></h2><p>Detailed information about your event</p></div>
+        <div class="card-head"><h2>About the Restaurant</h2><p>Describe your food, atmosphere and what guests can expect.</p></div>
         <div class="field">
-          <textarea id="description" placeholder="Describe the dining experience — cuisine type, ambience, chef specialties, dress code, inclusions and everything guests need to know..."></textarea>
+          <textarea id="description" placeholder="Tell diners about your cuisine, ambience and specialties..."></textarea>
         </div>
       </div>
       <div class="card">
-        <div class="card-head"><h2>Category & Tags</h2><p>Help attendees discover your event</p></div>
+        <div class="card-head"><h2>Cuisine & Tags</h2><p>Help diners find your restaurant.</p></div>
         <div class="grid-2">
           <div class="field">
             <label for="category">Category</label>
             <select id="category">
-              <option value="">Select category</option>
-              <option>Music</option><option>Sports</option><option>Arts</option>
-              <option>Food & Drink</option><option>Business</option><option>Wellness</option>
-              <option>Education</option><option>Technology</option><option>Other</option>
+              <option value="">Select cuisine</option>
+              <option>North Indian</option><option>South Indian</option><option>Continental</option>
+              <option>Italian</option><option>Chinese</option><option>Cafe</option><option>Bakery</option><option>Multi-cuisine</option><option>Other</option>
             </select>
           </div>
           <div class="field">
             <label for="tags">Tags</label>
-            <input id="tags" type="text" placeholder="yoga, wellness, retreat" />
-            <span class="field-hint">Comma separated</span>
+            <input id="tags" type="text" placeholder="family-friendly, rooftop, vegetarian" />
+            <span class="field-hint">Cuisine styles or dining features, comma separated.</span>
           </div>
         </div>
       </div>
+      <div class="card">
+        <div class="card-head"><h2>Dining Details</h2><p>These details appear beside your restaurant name.</p></div>
+        <div class="grid-2">
+          <div class="field"><label for="priceForTwo">Average price for two (₹)</label><input id="priceForTwo" type="number" min="0" placeholder="e.g. 1000" /></div>
+          <div class="field"><label for="contactPhone">Phone number</label><input id="contactPhone" type="tel" placeholder="+91 98765 43210" /></div>
+          <div class="field"><label for="openingHours">Opening hours</label><input id="openingHours" placeholder="11:30 AM to 11:00 PM" /></div>
+          <div class="field"><label for="contactEmail">Email (optional)</label><input id="contactEmail" type="email" placeholder="hello@restaurant.com" /></div>
+        </div>
+        <div class="field" style="margin-top:.75rem"><label for="facilities">Facilities</label><input id="facilities" placeholder="Indoor seating, outdoor seating, parking" /><span class="field-hint">Comma separated</span></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Menu & Offers</h2><p>Add a few menu items and any current restaurant offers. You can manage these later from your restaurant dashboard.</p></div>
+        <div class="grid-3" style="align-items:end"><div class="field"><label for="foodItemName">Dish name</label><input id="foodItemName" placeholder="e.g. Paneer tikka" /></div><div class="field"><label for="foodItemCategory">Menu section</label><input id="foodItemCategory" placeholder="e.g. Starters" /></div><div class="field"><label for="foodItemPrice">Price (₹)</label><input id="foodItemPrice" type="number" min="0" placeholder="e.g. 280" /></div></div>
+        <button type="button" class="add-ticket-btn" style="margin-top:.65rem" onclick="addFoodMenuItem()">＋ Add menu item</button><div id="foodMenuList" style="display:grid;gap:.5rem;margin-top:.65rem"></div>
+        <div class="grid-2" style="margin-top:.8rem"><div class="field"><label for="offerName">Offer (optional)</label><input id="offerName" placeholder="e.g. Flat 10% off" /></div><div class="field"><label for="offerDetails">Offer details</label><input id="offerDetails" placeholder="Valid today until 11 PM" /></div></div>
+      </div>
       <div class="step-actions">
         <a class="btn-ghost" href="vendordashboard.html">← Back to Restaurant</a>
-        <button class="btn-primary" onclick="goStep(1)">Next: Location →</button>
+        <button class="btn-primary" onclick="goStep(1)">Next: Location & Dining →</button>
       </div>
     </div>
 
@@ -742,11 +769,11 @@
       <div class="card">
         <div class="card-head"><h2>Dining Type</h2><p>What kind of dining experience is this?</p></div>
         <div class="grid-2">
-          <div class="toggle-row" id="typeInPerson" style="cursor:pointer;" onclick="setEventType('in-person')">
+          <div class="toggle-row" id="typeInPerson" style="cursor:pointer;" onclick="setEventType('dine-in')">
             <div><strong>🍽️ Dine-In</strong><span>In-restaurant dining experience</span></div>
             <span id="typeInPersonCheck" style="font-size:1.1rem;color:var(--blue);">✓</span>
           </div>
-          <div class="toggle-row" id="typeOnline" style="cursor:pointer;" onclick="setEventType('online')">
+          <div class="toggle-row" id="typeOnline" style="cursor:pointer;" onclick="setEventType('private-outdoor')">
             <div><strong>🚗 Private / Outdoor</strong><span>Private dining or outdoor setup</span></div>
             <span id="typeOnlineCheck" style="font-size:1.1rem;color:var(--muted);">○</span>
           </div>
@@ -759,6 +786,7 @@
           <input id="venueName" type="text" placeholder="e.g. The Grand Bistro, Rooftop Lounge" />
         </div>
         <div class="grid-2">
+          <div class="field"><label for="area">Area / Neighborhood</label><input id="area" type="text" placeholder="e.g. Governorpet" /></div>
           <div class="field">
             <label for="city">City</label>
             <input id="city" type="text" placeholder="e.g. Hyderabad" />
@@ -795,7 +823,7 @@
       </div>
       <div class="step-actions">
         <button class="btn-ghost" onclick="goStep(0)">← Back</button>
-        <button class="btn-primary" onclick="goStep(2)">Next: Schedule →</button>
+        <button class="btn-primary" onclick="goStep(6)">Next: Restaurant Photos →</button>
       </div>
     </div>
 
@@ -1230,13 +1258,13 @@
     <div class="step-panel" data-panel="6">
 
       <!-- Card Image -->
-      <div class="card">
+      <div class="card" id="cardImageSection">
         <div class="card-head">
           <div style="display:flex;align-items:center;gap:.5rem;">
-            <h2>Card Image</h2>
+          <h2>Listing Image (optional)</h2>
             <span style="background:#ef4444;color:#fff;font-size:.62rem;font-weight:800;padding:.18rem .5rem;border-radius:999px;">*</span>
           </div>
-          <p>2:3 vertical &mdash; Displayed on listing cards when customers browse your offerings. Also used as the preview when shared on social media.<br><span style="color:var(--blue);font-weight:700;">Think: Instagram story or movie poster format</span></p>
+          <p>A portrait photo used on restaurant browse cards. Your gallery cover photo will be used automatically if you skip this.</p>
         </div>
 
         <div style="display:flex;gap:1.2rem;align-items:flex-start;flex-wrap:wrap;">
@@ -1283,13 +1311,13 @@
       </div>
 
       <!-- Cover Image -->
-      <div class="card">
+      <div class="card" id="coverImageSection">
         <div class="card-head">
           <div style="display:flex;align-items:center;gap:.5rem;">
-            <h2>Cover Image</h2>
+          <h2>Restaurant Cover Photo</h2>
             <span style="background:#ef4444;color:#fff;font-size:.62rem;font-weight:800;padding:.18rem .5rem;border-radius:999px;">*</span>
           </div>
-          <p>1:1 square &mdash; The hero image on your landing page. This is the first thing visitors see when they open your event or tour page.</p>
+          <p>Choose a photo that shows the restaurant. It appears at the top of your restaurant page.</p>
         </div>
 
         <div style="display:flex;gap:1.2rem;align-items:flex-start;flex-wrap:wrap;">
@@ -1332,7 +1360,7 @@
 
       <!-- Gallery -->
       <div class="card">
-        <div class="card-head"><h2>📸 Photo Gallery</h2><p>Add up to 10 photos shown on your event page</p></div>
+        <div class="card-head"><h2>📸 Restaurant Photo Gallery</h2><p>Add up to 10 photos of your space, dishes and atmosphere.</p></div>
         <div id="galleryGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.6rem;">
           <div id="addGalleryBtn" onclick="document.getElementById('galleryInput').click()" style="border:2px dashed var(--border);border-radius:12px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font-size:.78rem;font-weight:700;gap:.3rem;transition:border-color .2s;" onmouseover="this.style.borderColor='var(--blue)'" onmouseout="this.style.borderColor='var(--border)'">
             <span style="font-size:1.3rem;">＋</span><span>Add photo</span>
@@ -1342,7 +1370,7 @@
       </div>
 
       <!-- Promo Video -->
-      <div class="card">
+      <div class="card" id="promoVideoSection" style="display:none">
         <div class="card-head"><h2>🎬 Promo Video</h2><p>A short teaser can increase ticket sales by up to 30%</p></div>
         <div class="field">
           <label for="videoUrl">YouTube or Vimeo URL</label>
@@ -1354,8 +1382,8 @@
       </div>
 
       <div class="step-actions">
-        <button class="btn-ghost" onclick="goStep(5)">← Back</button>
-        <button class="btn-primary" onclick="goStep(7)">Next: Booking Form →</button>
+        <button class="btn-ghost" onclick="goStep(1)">← Back</button>
+        <button class="btn-primary" onclick="saveEvent('published')">Publish Restaurant Listing →</button>
       </div>
     </div>
 
@@ -1875,7 +1903,7 @@ async function getCurrentUser() {
 
 // ── STATE ──
 let currentStep = 0;
-let eventType = 'in-person';
+let eventType = 'dine-in';
 let tickets = [];
 let coupons = [];
 let faqs = [];
@@ -1929,14 +1957,13 @@ document.querySelectorAll('.step-btn').forEach(btn => {
 function updateProgress() {
   const fields = [
     document.getElementById('eventName').value.trim(),
-    document.getElementById('urlKey').value.trim(),
-    document.getElementById('summary').value.trim(),
-    document.getElementById('description').value.trim(),
-    document.getElementById('startDate').value,
+    document.getElementById('city').value.trim(),
+    document.getElementById('address').value.trim(),
+    document.getElementById('openingHours').value.trim(),
+    document.getElementById('coverUrl').value.trim() || coverImageData,
   ];
   const filled = fields.filter(Boolean).length;
-  const extra = tickets.length > 0 ? 1 : 0;
-  const pct = Math.round(((filled + extra) / (fields.length + 1)) * 100);
+  const pct = Math.round((filled / fields.length) * 100);
   document.getElementById('progressFill').style.width = pct + '%';
   document.getElementById('progressPct').textContent = pct + '%';
   updateAlert();
@@ -1946,12 +1973,13 @@ function updateProgress() {
 
 function markDoneSteps() {
   const checks = [
-    document.getElementById('eventName').value.trim() && document.getElementById('urlKey').value.trim() && document.getElementById('summary').value.trim() && document.getElementById('description').value.trim(),
-    document.getElementById('city').value.trim() || document.getElementById('onlineLink').value.trim(),
-    document.getElementById('startDate').value,
-    tickets.length > 0,
+    document.getElementById('eventName').value.trim(),
+    document.getElementById('city').value.trim() && document.getElementById('address').value.trim(),
+    false, false,
+    false,
+    false,
     document.getElementById('coverUrl').value.trim() || (document.getElementById('coverInput').files && document.getElementById('coverInput').files.length > 0) || galleryImages.length > 0,
-    true, true, true, true, true, true, true,
+    false, false, false, false, false, false,
   ];
   document.querySelectorAll('.step-btn').forEach((btn, i) => {
     const check = btn.querySelector('.step-check');
@@ -1967,16 +1995,13 @@ function updateTopTitle() {
 
 function updateAlert() {
   const missing = [];
-  if (!document.getElementById('eventName').value.trim()) missing.push('Event Name');
-  if (!document.getElementById('urlKey').value.trim()) missing.push('URL Key');
-  if (!document.getElementById('summary').value.trim()) missing.push('Summary');
-  if (!document.getElementById('description').value.trim()) missing.push('Description');
+  if (!document.getElementById('eventName').value.trim()) missing.push('Restaurant Name');
   const box = document.getElementById('alertBox');
   if (missing.length === 0) {
     box.className = 'alert success';
     box.querySelector('.alert-icon').textContent = '✅';
     document.getElementById('alertTitle').textContent = 'All required fields complete';
-    document.getElementById('alertMsg').textContent = 'You can save a draft or publish your event.';
+    document.getElementById('alertMsg').textContent = 'Your restaurant profile is ready to publish.';
   } else {
     box.className = 'alert';
     box.querySelector('.alert-icon').textContent = '⚠️';
@@ -2010,12 +2035,12 @@ document.getElementById('coverUrl').addEventListener('input', updateProgress);
 // ── EVENT TYPE ──
 window.setEventType = function(type) {
   eventType = type;
-  document.getElementById('venueCard').style.display = type === 'in-person' ? '' : 'none';
-  document.getElementById('onlineCard').style.display = type === 'online' ? '' : 'none';
-  document.getElementById('typeInPersonCheck').style.color = type === 'in-person' ? 'var(--blue)' : 'var(--muted)';
-  document.getElementById('typeInPersonCheck').textContent = type === 'in-person' ? '✓' : '○';
-  document.getElementById('typeOnlineCheck').style.color = type === 'online' ? 'var(--blue)' : 'var(--muted)';
-  document.getElementById('typeOnlineCheck').textContent = type === 'online' ? '✓' : '○';
+  document.getElementById('venueCard').style.display = '';
+  document.getElementById('onlineCard').style.display = 'none';
+  document.getElementById('typeInPersonCheck').style.color = type === 'dine-in' ? 'var(--blue)' : 'var(--muted)';
+  document.getElementById('typeInPersonCheck').textContent = type === 'dine-in' ? '✓' : '○';
+  document.getElementById('typeOnlineCheck').style.color = type === 'private-outdoor' ? 'var(--blue)' : 'var(--muted)';
+  document.getElementById('typeOnlineCheck').textContent = type === 'private-outdoor' ? '✓' : '○';
 };
 
 // ── COVER IMAGE ──
@@ -2370,9 +2395,9 @@ async function saveEvent(status) {
   const summary = document.getElementById('summary').value.trim();
   const description = document.getElementById('description').value.trim();
 
-  if (!name || !urlKey || !summary || !description) {
+  if (!name) {
     goStep(0);
-    alert('Please complete Event Name, URL Key, Summary and Description.');
+    alert('Please enter your restaurant name.');
     return;
   }
   if (!uid) { await loadUser(); }
@@ -2389,15 +2414,25 @@ async function saveEvent(status) {
   const payload = {
     ownerId: uid, organiserId: uid, name, urlKey, summary, description,
     category: document.getElementById('category').value,
+    cuisine: document.getElementById('category').value,
+    priceForTwo: Number(document.getElementById('priceForTwo').value || 0),
+    contactPhone: document.getElementById('contactPhone').value.trim(),
+    phone: document.getElementById('contactPhone').value.trim(),
+    contactEmail: document.getElementById('contactEmail').value.trim(),
+    email: document.getElementById('contactEmail').value.trim(),
+    openingHours: document.getElementById('openingHours').value.trim(),
+    facilities: document.getElementById('facilities').value.split(',').map(t => t.trim()).filter(Boolean),
+    offers: document.getElementById('offerName').value.trim() ? [{name:document.getElementById('offerName').value.trim(),title:document.getElementById('offerName').value.trim(),description:document.getElementById('offerDetails').value.trim()}] : [],
     tags: document.getElementById('tags').value.split(',').map(t => t.trim()).filter(Boolean),
     eventType,
     venueName: document.getElementById('venueName').value.trim(),
+    area: document.getElementById('area').value.trim(),
     city: document.getElementById('city').value.trim(),
     state: document.getElementById('state').value.trim(),
     address: document.getElementById('address').value.trim(),
     mapLink: document.getElementById('mapLink').value.trim(),
-    onlineLink: document.getElementById('onlineLink').value.trim(),
-    onlinePlatform: document.getElementById('onlinePlatform').value,
+    onlineLink: '',
+    onlinePlatform: '',
     eventDates,
     startDate: eventDates.length ? eventDates[0].date : '',
     capacity: Number(document.getElementById('capacity').value || 0),
