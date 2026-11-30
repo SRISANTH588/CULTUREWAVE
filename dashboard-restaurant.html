@@ -281,7 +281,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;}
       <div class="card"><div class="card-head"><div><h2>Revenue analytics</h2><p>Verified payments over the selected period</p></div></div><div id="revenueAnalytics" class="empty-state">Revenue data will appear here after verified transactions are recorded.</div></div>
     </div>
     <div class="an-grid">
-      <div class="card"><div class="card-head"><div><h2>Upcoming reservations</h2><p>Your next guests</p></div><button class="card-link" onclick="switchView('reservations')">View all →</button></div><div id="overviewReservations" class="empty-state">Loading restaurant reservations…</div></div>
+      <div class="card"><div class="card-head"><div><h2>Upcoming reservations</h2><p>Your next guests</p></div><button class="card-link" onclick="switchView('reservations')">View all →</button></div><div id="overviewReservations" class="empty-state">Reservations will appear here when connected.</div></div>
       <div class="card"><div class="card-head"><div><h2>Notifications</h2><p>Updates for your restaurant</p></div></div><div id="restaurantNotifications" class="empty-state">No new notifications.</div></div>
     </div>
     <div class="an-grid">
@@ -355,12 +355,14 @@ async function resolveRestaurant(){
   const snap=await getDocs(query(collection(db,'restaurants'),where('ownerId','==',user.uid),limit(2)));
   if(snap.empty){const legacy=await getDocs(query(collection(db,'organisers'),where('ownerId','==',user.uid),limit(1)));if(!legacy.empty)restaurantId=legacy.docs[0].id;}
   else restaurantId=snap.docs[0].id;
-  if(!restaurantId){const memberships=await getDocs(query(collection(db,'restaurantUsers'),where('userId','==',user.uid),limit(2)));if(!memberships.empty){const m=memberships.docs[0].data();restaurantId=m.restaurantId;branchId=m.branchId||null;}}
-  if(restaurantId&&!branchId){const memberships=await getDocs(query(collection(db,'restaurantUsers'),where('restaurantId','==',restaurantId),where('userId','==',user.uid),limit(1)));if(!memberships.empty)branchId=memberships.docs[0].data().branchId||null;}
+  // Membership records are optional for restaurant owners and may be unavailable
+  // to legacy accounts. They must not prevent the owner dashboard from loading.
+  try{if(!restaurantId){const memberships=await getDocs(query(collection(db,'restaurantUsers'),where('userId','==',user.uid),limit(2)));if(!memberships.empty){const m=memberships.docs[0].data();restaurantId=m.restaurantId;branchId=m.branchId||null;}}}catch(e){console.info('Restaurant membership lookup unavailable',e);}
+  try{if(restaurantId&&!branchId){const memberships=await getDocs(query(collection(db,'restaurantUsers'),where('restaurantId','==',restaurantId),where('userId','==',user.uid),limit(1)));if(!memberships.empty)branchId=memberships.docs[0].data().branchId||null;}}catch(e){console.info('Restaurant branch lookup unavailable',e);}
 }
 function qScoped(collectionName){let q=query(collection(db,collectionName),where('restaurantId','==',restaurantId),limit(200));if(branchId)q=query(collection(db,collectionName),where('restaurantId','==',restaurantId),where('branchId','==',branchId),limit(200));return q;}
 function docsFrom(snap){return snap.docs.map(d=>({id:d.id,...d.data()}));}
-function watch(name,render){const col=collectionNames[name];if(!col||!restaurantId)return;const unsub=onSnapshot(qScoped(col),snap=>{cache[name]=docsFrom(snap);renderAll();},e=>showError(`Unable to load ${name}`,e));unsubs.push(unsub);}
+function watch(name,render){const col=collectionNames[name];if(!col||!restaurantId)return;const unsub=onSnapshot(qScoped(col),snap=>{cache[name]=docsFrom(snap);renderAll();},e=>{console.warn(`Restaurant ${name} feed unavailable`,e);cache[name]=[];renderAll();});unsubs.push(unsub);}
 function escStatus(s){return String(s||'pending').toLowerCase().replace(/[^a-z -]/g,'');}
 function textDate(v){if(v?.toDate)return v.toDate().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});if(v?.seconds)return new Date(v.seconds*1000).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});return v?String(v):'—';}
 function dateKey(v){const d=v?.toDate?v.toDate():v?.seconds?new Date(v.seconds*1000):v?new Date(v):null;return d&&!Number.isNaN(d.valueOf())?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'';}
