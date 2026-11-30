@@ -661,7 +661,7 @@
               </div>
               <div class="form-row-split">
                 <label class="remember-label"><input type="checkbox" /> Remember me</label>
-                <a href="#" id="forgotPasswordLink" class="forgot-link">Forgot password?</a>
+                <a href="reset-password.html" id="forgotPasswordLink" class="forgot-link">Forgot password?</a>
               </div>
               <button class="submit-btn" type="submit">Sign In →</button>
             </div>
@@ -764,7 +764,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script type="module">
-      import { auth, db, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail,
+      import { auth, db, signInWithEmailAndPassword, createUserWithEmailAndPassword,
         GoogleAuthProvider, signInWithPopup, updateProfile,
         doc, setDoc, getDoc, collection, query, where, getDocs, onSnapshot } from "./firebase.js";
 
@@ -881,23 +881,6 @@
         document.getElementById('loginOtpStep2').style.display = 'none';
         authStatus.textContent = ''; delete authStatus.dataset.kind;
       }
-
-      document.getElementById('forgotPasswordLink').addEventListener('click', async event => {
-        event.preventDefault();
-        const email = toFirebaseEmail(loginPhone.value.trim());
-        if (!loginPhone.value.trim()) {
-          setStatus('Enter your username or email first, then select Forgot password.', 'warning');
-          loginPhone.focus();
-          return;
-        }
-        setStatus('Sending password-reset email…', 'info');
-        try {
-          await sendPasswordResetEmail(auth, email);
-          setStatus('Password-reset email sent. Check your inbox and spam folder.', 'success');
-        } catch (err) {
-          setStatus(err.code === 'auth/user-not-found' ? 'No account was found for that email.' : err.message, 'warning');
-        }
-      });
 
       async function sendLoginOtp() {
         const email = document.getElementById('loginOtpEmail').value.trim();
